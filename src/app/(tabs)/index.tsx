@@ -95,7 +95,7 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1,
       borderColor: c.border,
     },
-    chipActive: { backgroundColor: c.primary, borderColor: c.primary },
+    chipActive: { backgroundColor: c.button, borderColor: c.button },
     chipText: { fontSize: 14, fontWeight: '600', color: c.text },
     chipTextActive: { color: '#fff' },
   });

@@ -162,7 +162,7 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1,
       borderColor: c.border,
     },
-    sizeActive: { backgroundColor: c.primary, borderColor: c.primary },
+    sizeActive: { backgroundColor: c.button, borderColor: c.button },
     sizeA: { fontWeight: '700', color: c.text },
     sizeLabel: { fontSize: 11, color: c.muted, marginTop: 2 },
     preview: { color: c.text, marginTop: 12, marginHorizontal: 4 },

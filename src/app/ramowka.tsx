@@ -82,7 +82,7 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1,
       borderColor: c.border,
     },
-    dayActive: { backgroundColor: c.primary, borderColor: c.primary },
+    dayActive: { backgroundColor: c.button, borderColor: c.button },
     dayText: { fontSize: 13, fontWeight: '700', color: c.text },
     dayTextActive: { color: '#fff' },
     todayDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: c.primary, marginTop: 4 },

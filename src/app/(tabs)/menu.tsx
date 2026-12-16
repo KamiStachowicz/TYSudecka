@@ -19,11 +19,18 @@ const LINKS: { label: string; url: string; icon: IconName }[] = [
   { label: 'Strona tvsudecka.pl', url: SITE_URL, icon: 'globe-outline' },
 ];
 
+// Długie grupy są zwinięte, dopóki ktoś ich nie rozwinie.
+const COLLAPSIBLE = ['Sport', 'Miejscowości'];
+
 export default function MenuScreen() {
   const styles = useStyles(makeStyles);
   const { c } = useTheme();
   const { settings } = useSettings();
   const towns = settings.favouriteTowns.length;
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const sections = CATEGORY_GROUPS.map((g) =>
+    COLLAPSIBLE.includes(g.title) && !open[g.title] ? { ...g, data: [] } : g,
+  );
   // Pusta ramówka („Brak programu na ten dzień”) to dla recenzenta Apple treść zastępcza, więc pozycję ukrywamy.
   const [showSchedule, setShowSchedule] = useState(false);
   useEffect(() => {
@@ -38,7 +45,7 @@ export default function MenuScreen() {
     <SectionList
       style={styles.list}
       contentContainerStyle={styles.content}
-      sections={CATEGORY_GROUPS}
+      sections={sections}
       keyExtractor={(cat, i) => `${cat.id}-${i}`}
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={
@@ -59,14 +66,31 @@ export default function MenuScreen() {
           <SettingRow last icon="settings-outline" label="Ustawienia" onPress={() => router.push('/ustawienia')} />
         </View>
       }
-      renderSectionHeader={({ section }) => <SectionTitle>{section.title}</SectionTitle>}
+      renderSectionHeader={({ section }) => {
+        if (!COLLAPSIBLE.includes(section.title)) return <SectionTitle>{section.title}</SectionTitle>;
+        const all = CATEGORY_GROUPS.find((g) => g.title === section.title)?.data.length ?? 0;
+        const isOpen = !!open[section.title];
+        return (
+          <View style={styles.collapsible}>
+            <SettingRow
+              first
+              last={!isOpen}
+              icon={section.title === 'Sport' ? 'football-outline' : 'location-outline'}
+              label={section.title}
+              detail={String(all)}
+              trailing={<Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.muted} />}
+              onPress={() => setOpen((prev) => ({ ...prev, [section.title]: !isOpen }))}
+            />
+          </View>
+        );
+      }}
       renderItem={({ item, index, section }) => {
         const first = index === 0;
         // W sekcji "Sport" pierwsza pozycja to cały dział, więc nagłówek ekranu to "Sport".
         const title = section.title === 'Sport' && first ? 'Sport' : item.name;
         return (
           <SettingRow
-            first={first}
+            first={first && !COLLAPSIBLE.includes(section.title)}
             last={index === section.data.length - 1}
             label={item.name}
             onPress={() => router.push({ pathname: '/dzial/[id]', params: { id: item.id, name: title } })}
@@ -99,4 +123,5 @@ const makeStyles = (c: Palette) =>
     list: { flex: 1, backgroundColor: c.background },
     content: { padding: 16, paddingBottom: 32 },
     note: { textAlign: 'center', fontSize: 12, marginTop: 20 },
+    collapsible: { marginTop: 18 },
   });

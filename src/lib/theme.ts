@@ -1,6 +1,8 @@
 // Kolory zgodne ze stroną tvsudecka.pl, w wersji jasnej i ciemnej.
 export type Palette = {
   primary: string;
+  // Tło przycisków i znaczków z białym napisem (w ciemnym motywie ciemniejsze niż primary, żeby napis był czytelny).
+  button: string;
   primaryDark: string;
   secondary: string;
   accent: string;
@@ -19,6 +21,7 @@ export type Palette = {
 export const palettes: Record<'light' | 'dark', Palette> = {
   light: {
     primary: '#007434',
+    button: '#007434',
     primaryDark: '#005d2a',
     secondary: '#45a129',
     accent: '#fdc400',
@@ -35,6 +38,7 @@ export const palettes: Record<'light' | 'dark', Palette> = {
   },
   dark: {
     primary: '#3fb36b',
+    button: '#1a8446',
     primaryDark: '#007434',
     secondary: '#58ab3f',
     accent: '#fdc400',
