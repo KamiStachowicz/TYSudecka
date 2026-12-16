@@ -60,4 +60,5 @@ export const LIVE_EMBED_URL = `https://www.youtube.com/embed/live_stream?channel
 export const YOUTUBE_CHANNEL_URL = `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`;
 export const FACEBOOK_URL = 'https://www.facebook.com/tvsudecka';
 export const CONTACT_URL = `${SITE_URL}/s/4/kontakt`;
+export const PRIVACY_URL = `${SITE_URL}/s/10/polityka-prywatnosci`;
 export const NEWSROOM_EMAIL = 'kontakt@tvsudecka.pl';

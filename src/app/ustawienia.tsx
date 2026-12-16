@@ -132,6 +132,15 @@ export default function SettingsScreen() {
         onPress={() => router.push('/miejscowosci')}
       />
 
+      <SectionTitle>Prywatność</SectionTitle>
+      <SettingRow
+        first
+        last
+        icon="shield-checkmark-outline"
+        label="Polityka prywatności"
+        onPress={() => router.push('/prywatnosc')}
+      />
+
       <Text style={[styles.version, { color: c.muted }]}>Telewizja Sudecka · wersja 1.0.0</Text>
     </ScrollView>
   );

@@ -17,8 +17,9 @@ Pozostałe funkcje:
 - **Szukaj** (lupa w nagłówku): wyszukiwarka serwisu `/szukaj?word=…`, 20 wyników na stronę, z doładowywaniem.
   Starsze artykuły (spoza RSS) aplikacja odczytuje bezpośrednio ze strony artykułu.
 - **Moje miejscowości:** wybrane miejscowości dają zakładkę „Moje” i mogą być źródłem powiadomień.
-- **Program TV:** ramówka z `/ramowka`. Na dziś stacja nie wpisała tam programu, więc ekran pokazuje „Brak programu”.
-  Gdy stacja ją uzupełni, pojawi się automatycznie (jeśli format będzie inny, trzeba poprawić `fetchSchedule` w `feeds.ts`).
+- **Program TV:** ramówka z `/ramowka`. Stacja nie wpisała tam jeszcze programu, więc pozycja „Program TV” jest w menu
+  ukryta (pusty ekran Apple uznaje za treść zastępczą). Gdy stacja uzupełni ramówkę, pozycja pojawi się sama
+  (jeśli format będzie inny, trzeba poprawić `fetchSchedule` w `feeds.ts`).
 - **Wyślij info do redakcji:** opis, miejscowość, do 5 zdjęć/filmów. Wysyłka idzie e-mailem z telefonu użytkownika
   na kontakt@tvsudecka.pl (bez serwera).
 - **Ustawienia:** motyw (jak w telefonie / jasny / ciemny), rozmiar tekstu artykułów (4 stopnie), powiadomienia.
@@ -28,7 +29,9 @@ Pozostałe funkcje:
   i usługi push (np. Expo Push lub Firebase), czyli współpracy ze stacją.
 - **Widżet na ekran główny** (iOS i Android): najnowsze nagłówki, odświeżane przy otwarciu aplikacji i w tle.
 
-Artykuł otwiera się w aplikacji (zdjęcie, lead, pełna treść, „Zapisz” i „Udostępnij”). Aplikacja nie potrzebuje
+Artykuł otwiera się w aplikacji (zdjęcie, lead, pełna treść, „Zapisz” i „Udostępnij”). Filmy wstawione przez redakcję
+zostają w tekście tam, gdzie je wstawiono; na górę artykułu trafia tylko film główny (jedyny w tekście albo stojący przed
+pierwszym akapitem). Shorts (pionowe filmy) mają ramkę 9:16. Aplikacja nie potrzebuje
 własnego serwera: wszystko pobiera z publicznych kanałów RSS i stron tvsudecka.pl oraz YouTube.
 
 Aplikacja nie ma reklam ani płatnych funkcji.
@@ -72,8 +75,12 @@ W przeglądarce nie ma powiadomień ani widżetu, tak jak w podglądzie `npx exp
 
 ## Polityka prywatności
 
-Sklepy wymagają linku do polityki prywatności. Aplikacja nie wyświetla reklam i nie zbiera danych osobowych;
-zgłoszenia do redakcji idą e-mailem z poczty użytkownika. Polityka ze strony tvsudecka.pl powinna to opisywać.
+Sklepy wymagają linku do polityki prywatności w aplikacji i w App Store Connect. Aplikacja ma własny ekran
+**Ustawienia → Prywatność** (`src/app/prywatnosc.tsx`) z opisem, co dzieje się z danymi, i linkiem do pełnej polityki
+stacji (`tvsudecka.pl/s/10/polityka-prywatnosci`). W wersji web ten sam ekran ma adres `/prywatnosc`, który można podać
+w App Store Connect jako „Privacy Policy URL”. Najlepiej, żeby stacja dopisała też akapit o aplikacji do polityki na swojej
+stronie. Aplikacja nie wyświetla reklam, nie ma statystyk i nie zbiera danych osobowych; zgłoszenia do redakcji idą
+e-mailem z poczty użytkownika. Przy nowej funkcji zbierającej dane trzeba poprawić ten ekran i deklarację w sklepach.
 
 ## Wersja do testów na telefonach (bez sklepów)
 

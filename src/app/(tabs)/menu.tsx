@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useEffect, useState } from 'react';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { SectionTitle, SettingRow } from '@/components/SettingRow';
 import { CATEGORY_GROUPS } from '@/lib/categories';
+import { hasSchedule } from '@/lib/feeds';
 import { useSettings, useStyles, useTheme } from '@/lib/settings';
 import { CONTACT_URL, FACEBOOK_URL, type Palette, SITE_URL, YOUTUBE_CHANNEL_URL } from '@/lib/theme';
 
@@ -23,6 +24,15 @@ export default function MenuScreen() {
   const { c } = useTheme();
   const { settings } = useSettings();
   const towns = settings.favouriteTowns.length;
+  // Pusta ramówka („Brak programu na ten dzień”) to dla recenzenta Apple treść zastępcza, więc pozycję ukrywamy.
+  const [showSchedule, setShowSchedule] = useState(false);
+  useEffect(() => {
+    let active = true;
+    hasSchedule().then((has) => active && setShowSchedule(has));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <SectionList
@@ -41,7 +51,9 @@ export default function MenuScreen() {
             detail={towns ? String(towns) : undefined}
             onPress={() => router.push('/miejscowosci')}
           />
-          <SettingRow icon="tv-outline" label="Program TV" onPress={() => router.push('/ramowka')} />
+          {showSchedule && (
+            <SettingRow icon="tv-outline" label="Program TV" onPress={() => router.push('/ramowka')} />
+          )}
           <SettingRow icon="camera-outline" label="Wyślij info do redakcji" onPress={() => router.push('/wyslij')} />
           <SettingRow icon="search-outline" label="Szukaj artykułów" onPress={() => router.push('/szukaj')} />
           <SettingRow last icon="settings-outline" label="Ustawienia" onPress={() => router.push('/ustawienia')} />
