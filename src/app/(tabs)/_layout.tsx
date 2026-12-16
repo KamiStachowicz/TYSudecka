@@ -68,7 +68,7 @@ export default function TabLayout() {
           title: 'Zapisane',
           tabBarIcon: icon('bookmark-outline'),
           tabBarBadge: saved.length ? saved.length : undefined,
-          tabBarBadgeStyle: { backgroundColor: c.primary, fontSize: 11 },
+          tabBarBadgeStyle: { backgroundColor: c.button, fontSize: 11 },
         }}
       />
       <Tabs.Screen name="menu" options={{ title: 'Menu', tabBarIcon: icon('menu-outline') }} />

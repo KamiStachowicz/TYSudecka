@@ -229,7 +229,7 @@ const makeStyles = (c: Palette) =>
       gap: 8,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: c.primary,
+      backgroundColor: c.button,
       padding: 16,
       borderRadius: 12,
       marginTop: 24,

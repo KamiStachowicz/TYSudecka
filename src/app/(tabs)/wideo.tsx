@@ -24,13 +24,24 @@ export default function VideosScreen() {
       renderItem={({ item, index }) => (
         <>
           <Pressable
-            onPress={() => router.push({ pathname: '/wideo/[id]', params: { id: item.id, title: item.title } })}
+            onPress={() =>
+              router.push({
+                pathname: '/wideo/[id]',
+                params: { id: item.id, title: item.title, ...(item.short ? { short: '1' } : {}) },
+              })
+            }
             style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}>
             <View>
               <Image source={item.thumbnail} style={styles.thumb} contentFit="cover" transition={200} />
               <View style={styles.play}>
                 <Ionicons name="play" size={26} color="#fff" />
               </View>
+              {item.short && (
+                <View style={styles.shortBadge}>
+                  <Ionicons name="phone-portrait-outline" size={13} color="#fff" />
+                  <Text style={styles.shortText}>Shorts</Text>
+                </View>
+              )}
             </View>
             <View style={styles.body}>
               <Text style={styles.title} numberOfLines={3}>
@@ -88,6 +99,19 @@ const makeStyles = (colors: Palette) =>
       justifyContent: 'center',
       paddingLeft: 3,
     },
+    shortBadge: {
+      position: 'absolute',
+      left: 12,
+      bottom: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 6,
+      backgroundColor: 'rgba(0,0,0,0.6)',
+    },
+    shortText: { color: '#fff', fontSize: 12, fontWeight: '700' },
     body: { padding: 12, gap: 6 },
     title: { fontSize: 16, lineHeight: 21, fontWeight: '600', color: colors.text },
     date: { fontSize: 12, color: colors.muted, fontWeight: '500' },

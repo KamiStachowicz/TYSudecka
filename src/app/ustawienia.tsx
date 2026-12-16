@@ -132,6 +132,15 @@ export default function SettingsScreen() {
         onPress={() => router.push('/miejscowosci')}
       />
 
+      <SectionTitle>Prywatność</SectionTitle>
+      <SettingRow
+        first
+        last
+        icon="shield-checkmark-outline"
+        label="Polityka prywatności"
+        onPress={() => router.push('/prywatnosc')}
+      />
+
       <Text style={[styles.version, { color: c.muted }]}>Telewizja Sudecka · wersja 1.0.0</Text>
     </ScrollView>
   );
@@ -153,7 +162,7 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1,
       borderColor: c.border,
     },
-    sizeActive: { backgroundColor: c.primary, borderColor: c.primary },
+    sizeActive: { backgroundColor: c.button, borderColor: c.button },
     sizeA: { fontWeight: '700', color: c.text },
     sizeLabel: { fontSize: 11, color: c.muted, marginTop: 2 },
     preview: { color: c.text, marginTop: 12, marginHorizontal: 4 },

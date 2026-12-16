@@ -45,6 +45,6 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16, minHeight: 300 },
     message: { fontSize: 15, color: c.muted, textAlign: 'center', lineHeight: 21 },
-    button: { backgroundColor: c.primary, paddingHorizontal: 20, paddingVertical: 11, borderRadius: 10 },
+    button: { backgroundColor: c.button, paddingHorizontal: 20, paddingVertical: 11, borderRadius: 10 },
     buttonText: { color: '#fff', fontWeight: '600', fontSize: 15 },
   });

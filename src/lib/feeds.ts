@@ -19,6 +19,8 @@ export type Video = {
   date: Date | null;
   thumbnail: string;
   description: string;
+  /** Shorts: pionowy film 9:16 */
+  short: boolean;
 };
 
 const parser = new XMLParser({
@@ -100,8 +102,16 @@ function innerDiv(html: string, start: number) {
   return html.slice(open);
 }
 
+// Tytuł z nagłówka artykułu. og:title i <title> to pole SEO, które w starszych artykułach zostało
+// po pierwszej wersji tekstu (np. 19820 ma tam „TELEWIZJA SUDECKA POZYSKAŁA…” wielkimi literami).
+function pageTitle(page: string) {
+  const h1 = page.match(/<h1\b[^>]*class="[^"]*\btext-title\b[^"]*"[^>]*>([\s\S]*?)<\/h1>/i);
+  const fromH1 = h1 ? decodeEntities(stripTags(h1[1])) : '';
+  return fromH1 || meta(page, 'og:title');
+}
+
 export function parseArticlePage(id: string, page: string): Article | null {
-  const title = meta(page, 'og:title');
+  const title = pageTitle(page);
   if (!title) return null;
   const contentAt = page.indexOf('id="article-content"');
   const leadAt = page.indexOf('text-lead"');
@@ -158,6 +168,19 @@ const DAYS: [string, string][] = [
   ['sunday', 'Nd'],
 ];
 
+// Czy stacja wpisała jakikolwiek program. Menu pokazuje „Program TV” dopiero wtedy, gdy ramówka nie jest pusta,
+// więc gdy stacja ją uzupełni, pozycja pojawi się sama. Wynik pamiętamy do końca działania aplikacji.
+let scheduleCheck: Promise<boolean> | null = null;
+export function hasSchedule(): Promise<boolean> {
+  scheduleCheck ??= fetchSchedule()
+    .then((days) => days.some((d) => d.items.length > 0))
+    .catch(() => {
+      scheduleCheck = null;
+      return false;
+    });
+  return scheduleCheck;
+}
+
 // Ramówka ze strony /ramowka: osobny panel dla każdego dnia tygodnia.
 export async function fetchSchedule(): Promise<ScheduleDay[]> {
   const html = await fetchText(`${SITE_URL}/ramowka`);
@@ -187,12 +210,15 @@ export async function fetchVideos(): Promise<Video[]> {
   const entries: any[] = xml?.feed?.entry ?? [];
   return entries.map((e) => {
     const id = String(e['yt:videoId']);
+    const links: any[] = Array.isArray(e.link) ? e.link : [e.link];
+    const short = links.some((l) => String(l?.['@_href'] ?? '').includes('/shorts/'));
     return {
       id,
       title: decodeEntities(text(e.title)),
       date: parseDate(text(e.published)),
       thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
       description: decodeEntities(text(e['media:group']?.['media:description'])),
+      short,
     };
   });
 }

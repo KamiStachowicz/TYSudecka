@@ -6,6 +6,10 @@ import { registerBackgroundRefresh, useOpenArticleFromNotification } from '@/lib
 import { SavedProvider } from '@/lib/saved';
 import { SettingsProvider, useTheme } from '@/lib/settings';
 
+// Artykuł otwarty prosto z linku (albo z powiadomienia przy wyłączonej aplikacji) dostaje pod spodem zakładki,
+// tak jak przy zwykłym otwarciu z listy. Dzięki temu ma strzałkę „wstecz”, która wraca do aplikacji.
+export const unstable_settings = { anchor: '(tabs)' };
+
 function AppStack() {
   const { c } = useTheme();
   useOpenArticleFromNotification();
@@ -34,6 +38,7 @@ function AppStack() {
         <Stack.Screen name="wyslij" options={{ title: 'Wyślij info do redakcji' }} />
         <Stack.Screen name="ustawienia" options={{ title: 'Ustawienia' }} />
         <Stack.Screen name="miejscowosci" options={{ title: 'Moje miejscowości' }} />
+        <Stack.Screen name="prywatnosc" options={{ title: 'Prywatność' }} />
       </Stack>
     </>
   );
