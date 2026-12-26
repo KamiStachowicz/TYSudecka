@@ -84,6 +84,8 @@ export async function enableNewsNotifications() {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Nowe wiadomości',
+      // Wtyczka importów nie widzi tego enuma (eksport przez `export *`), TypeScript go zna.
+      // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

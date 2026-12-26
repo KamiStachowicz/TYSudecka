@@ -1,6 +1,6 @@
 import { useIsFocused } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { type ReactElement, useRef, useState } from 'react';
+import { type ReactElement, useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, type ListViewToken } from 'react-native';
 
 import { ArticleCard } from './ArticleCard';
@@ -18,6 +18,8 @@ type Props = {
   onLoaded?: (items: Article[]) => void;
 };
 
+
+const VIEWABILITY = { itemVisiblePercentThreshold: 70, minimumViewTime: 250 };
 export function ArticleList({ source, header, onLoaded }: Props) {
   const styles = useStyles(makeStyles);
   const { c } = useTheme();
@@ -33,11 +35,11 @@ export function ArticleList({ source, header, onLoaded }: Props) {
   const { settings } = useSettings();
   const focused = useIsFocused();
   const [visibleVideoId, setVisibleVideoId] = useState<string | null>(null);
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+  // FlatList nie pozwala zmieniać tej funkcji w trakcie, więc musi być stała (pusta lista zależności).
+  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
     const first = viewableItems.find((v) => v.isViewable && v.item && articleVideo(v.item as Article));
     setVisibleVideoId(first?.item?.id ?? null);
-  }).current;
-  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 70, minimumViewTime: 250 }).current;
+  }, []);
   const playingId = settings.listVideo === 'auto' && focused ? visibleVideoId : null;
 
   const moreUrl = typeof source === 'number' ? `${SITE_URL}/artykuly/${source}` : `${SITE_URL}/artykuly`;
@@ -50,7 +52,7 @@ export function ArticleList({ source, header, onLoaded }: Props) {
       keyExtractor={(a) => a.id}
       extraData={playingId}
       onViewableItemsChanged={onViewableItemsChanged}
-      viewabilityConfig={viewabilityConfig}
+      viewabilityConfig={VIEWABILITY}
       renderItem={({ item, index }) => (
         <>
           <ArticleCard article={item} featured={index === 0} playing={item.id === playingId} />

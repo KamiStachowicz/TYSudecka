@@ -8,7 +8,8 @@ export function useFeed<T>(load: () => Promise<T[]>, deps: unknown[]) {
   const [error, setError] = useState<string | null>(null);
 
   const run = useCallback(async (isRefresh: boolean) => {
-    isRefresh ? setRefreshing(true) : setLoading(true);
+    if (isRefresh) setRefreshing(true);
+    else setLoading(true);
     setError(null);
     try {
       setItems(await load());
@@ -18,7 +19,8 @@ export function useFeed<T>(load: () => Promise<T[]>, deps: unknown[]) {
       setLoading(false);
       setRefreshing(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Zależności podaje wywołujący (np. [kategoria]), jak w useEffect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo
   }, deps);
 
   useEffect(() => {

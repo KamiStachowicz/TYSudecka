@@ -14,6 +14,7 @@ function loadWidget(): WidgetHandle | null {
   widget = null;
   if (Platform.OS === 'web' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return null;
   try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     widget = require('../widgets/LatestNewsWidget').default as WidgetHandle;
   } catch {}
   return widget;
