@@ -6,11 +6,10 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { HtmlView } from '@/components/HtmlView';
 import { youtubeHtml } from '@/lib/html';
 import { type Palette, LIVE_EMBED_URL, YOUTUBE_CHANNEL_URL } from '@/lib/theme';
-import { useStyles, useTheme } from '@/lib/settings';
+import { useStyles } from '@/lib/settings';
 
 export default function LiveScreen() {
   const styles = useStyles(makeStyles);
-  const { c: colors } = useTheme();
   const html = useMemo(() => youtubeHtml(LIVE_EMBED_URL), []);
 
   return (

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { HtmlView } from '@/components/HtmlView';
 import { ErrorView, Loading } from '@/components/StateViews';
@@ -22,10 +22,13 @@ export default function ArticleScreen() {
     // Zapisany artykuł otwieramy od razu, także bez internetu.
     const offline = saved.get(id);
     if (offline) {
+      // Stan zmienia się tu, bo zależy od zmiany artykułu (id), a nie od samego renderu.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setArticle(offline);
       setStatus('ready');
       return;
     }
+    // Przy przejściu do innego artykułu pokazujemy ładowanie zamiast poprzedniej treści.
     setStatus('loading');
     getArticle(id)
       .then((a) => {
@@ -63,7 +66,14 @@ export default function ArticleScreen() {
                   <Pressable
                     hitSlop={10}
                     accessibilityLabel="Udostępnij"
-                    onPress={() => Share.share({ message: `${article.title}\n${article.link}`, url: article.link })}>
+                    onPress={() =>
+                      // iPhone dokleja url do wiadomości sam, więc link w treści byłby podwójny. Android bierze tylko message.
+                      Share.share(
+                        Platform.OS === 'ios'
+                          ? { message: article.title, url: article.link }
+                          : { message: `${article.title}\n${article.link}` },
+                      )
+                    }>
                     <Ionicons name="share-outline" size={22} color="#fff" />
                   </Pressable>
                 </View>

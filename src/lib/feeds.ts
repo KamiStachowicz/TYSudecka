@@ -43,10 +43,19 @@ function withProxy(url: string) {
   return `${proxy}?url=${encodeURIComponent(url)}`;
 }
 
+// Bez limitu przy słabym zasięgu ekran ładowania potrafi wisieć minutę, zanim pokaże błąd z przyciskiem „Spróbuj ponownie”.
+const FETCH_TIMEOUT_MS = 15000;
+
 async function fetchText(url: string, accept = 'text/html') {
-  const res = await fetch(withProxy(url), { headers: { Accept: accept } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.text();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(withProxy(url), { headers: { Accept: accept }, signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function fetchXml(url: string) {

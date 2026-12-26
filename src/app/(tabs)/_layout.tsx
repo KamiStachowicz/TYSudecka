@@ -11,11 +11,12 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const logo = require('../../../assets/brand/logo-white.webp');
 
-const icon =
-  (name: IconName) =>
-  ({ color, size }: { color: ColorValue; size: number }) => (
+const icon = (name: IconName) => {
+  const TabIcon = ({ color, size }: { color: ColorValue; size: number }) => (
     <Ionicons name={name} color={color as string} size={size} />
   );
+  return TabIcon;
+};
 
 function BrandTitle() {
   return (
