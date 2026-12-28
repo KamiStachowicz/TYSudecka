@@ -1,12 +1,12 @@
+import { isRunningInExpoGo } from 'expo';
 import * as BackgroundTask from 'expo-background-task';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import * as TaskManager from 'expo-task-manager';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
-import { fetchArticles, fetchArticlesFrom } from './feeds';
+import { type Article, fetchArticles, fetchArticlesFrom } from './feeds';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 import { KEYS, readJson, writeJson } from './storage';
 import { updateNewsWidget } from './widget';
@@ -16,8 +16,13 @@ import { updateNewsWidget } from './widget';
 // Natychmiastowe powiadomienia "Pilne" wymagają serwera i usługi push (patrz README).
 const NEWS_TASK = 'tvs-new-articles';
 const MAX_NOTIFICATIONS_PER_RUN = 3;
+// Kanał powiadomień na Androidzie. Bez niego system wrzuca je do zastępczego kanału „Miscellaneous”.
+const NEWS_CHANNEL = 'default';
+// Starszych artykułów nie zgłaszamy, np. po dodaniu nowej miejscowości, której kanał sięga wiele dni wstecz.
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
-const inExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+// Constants.executionEnvironment nie rozpoznaje Expo Go niezawodnie (Android, SDK 58), ta funkcja tak.
+const inExpoGo = isRunningInExpoGo();
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -33,14 +38,16 @@ export async function checkForNewArticles({ notify }: { notify: boolean }) {
   const latest = await fetchArticles();
   updateNewsWidget(latest);
 
-  const watched =
-    settings.notify === 'mine' && settings.favouriteTowns.length
-      ? await fetchArticlesFrom(settings.favouriteTowns)
-      : latest;
+  const towns = settings.favouriteTowns;
+  // Przy włączaniu powiadomień (notify: false) zapamiętujemy też artykuły z miejscowości, bo nowy tryb
+  // zapisuje się w ustawieniach dopiero po uzyskaniu zgody.
+  const fromTowns = towns.length && (settings.notify === 'mine' || !notify) ? await fetchArticlesFrom(towns) : [];
+  const watched = settings.notify === 'mine' && towns.length ? fromTowns : latest;
   const seenList = await readJson<string[]>(KEYS.notifiedIds, []);
   const seen = new Set(seenList);
   // Za pierwszym razem tylko zapamiętujemy artykuły, żeby nie zasypać użytkownika starymi wiadomościami.
-  const fresh = seen.size ? watched.filter((a) => !seen.has(a.id)) : [];
+  const isRecent = (a: Article) => !a.date || Date.now() - a.date.getTime() < MAX_AGE_MS;
+  const fresh = seen.size ? watched.filter((a) => !seen.has(a.id) && isRecent(a)) : [];
 
   if (notify && settings.notify !== 'off') {
     for (const a of fresh.slice(0, MAX_NOTIFICATIONS_PER_RUN).reverse()) {
@@ -50,11 +57,13 @@ export async function checkForNewArticles({ notify }: { notify: boolean }) {
           body: a.summary.length > 160 ? `${a.summary.slice(0, 157)}…` : a.summary,
           data: { articleId: a.id },
         },
-        trigger: null,
+        // Oba warianty pokazują powiadomienie od razu.
+        trigger: Platform.OS === 'android' ? { channelId: NEWS_CHANNEL } : null,
       });
     }
   }
-  await writeJson(KEYS.notifiedIds, [...new Set([...watched.map((a) => a.id), ...seenList])].slice(0, 300));
+  const current = [...latest, ...fromTowns].map((a) => a.id);
+  await writeJson(KEYS.notifiedIds, [...new Set([...current, ...seenList])].slice(0, 300));
 }
 
 TaskManager.defineTask(NEWS_TASK, async () => {
@@ -82,7 +91,7 @@ export async function registerBackgroundRefresh() {
 // Zwraca false, jeśli użytkownik nie zgodził się na powiadomienia.
 export async function enableNewsNotifications() {
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', {
+    await Notifications.setNotificationChannelAsync(NEWS_CHANNEL, {
       name: 'Nowe wiadomości',
       // Wtyczka importów nie widzi tego enuma (eksport przez `export *`), TypeScript go zna.
       // eslint-disable-next-line import/namespace

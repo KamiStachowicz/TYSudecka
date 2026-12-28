@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { HtmlView } from './HtmlView';
 import { type Article, formatDate } from '@/lib/feeds';
 import { youtubePreviewHtml } from '@/lib/html';
+import { useWide } from '@/lib/layout';
 import { useSaved } from '@/lib/saved';
 import { useStyles, useTheme } from '@/lib/settings';
 import type { Palette } from '@/lib/theme';
@@ -19,6 +20,7 @@ export function ArticleCard({ article, featured, playing }: Props) {
   const styles = useStyles(makeStyles);
   const { c, textScale } = useTheme();
   const { isSaved } = useSaved();
+  const wide = useWide();
   const open = () => router.push({ pathname: '/artykul/[id]', params: { id: article.id } });
   const savedIcon = isSaved(article.id) ? <Ionicons name="bookmark" size={14} color={c.primary} /> : null;
   const video = articleVideo(article);
@@ -27,9 +29,11 @@ export function ArticleCard({ article, featured, playing }: Props) {
   // Artykuł z filmem zawsze dostaje duży kafelek: zdjęcie z plakietką WIDEO, a gdy jest na ekranie, wyciszony podgląd.
   if (featured || video) {
     return (
-      <Pressable onPress={open} style={({ pressed }) => [styles.featured, pressed && styles.pressed]}>
+      <Pressable
+        onPress={open}
+        style={({ pressed }) => [styles.featured, wide && styles.featuredWide, pressed && styles.pressed]}>
         {video ? (
-          <View style={styles.featuredImage}>
+          <View style={[styles.featuredImage, wide && styles.imageWide]}>
             <Image
               source={article.image ?? youtubeThumbnail(video)}
               style={StyleSheet.absoluteFill}
@@ -57,9 +61,14 @@ export function ArticleCard({ article, featured, playing }: Props) {
             ) : null}
           </View>
         ) : (
-          <Image source={article.image} style={styles.featuredImage} contentFit="cover" transition={200} />
+          <Image
+            source={article.image}
+            style={[styles.featuredImage, wide && styles.imageWide]}
+            contentFit="cover"
+            transition={200}
+          />
         )}
-        <View style={styles.featuredBody}>
+        <View style={[styles.featuredBody, wide && styles.bodyWide]}>
           <View style={styles.meta}>
             <Text style={styles.date}>{formatDate(article.date)}</Text>
             {savedIcon}
@@ -109,6 +118,10 @@ const makeStyles = (c: Palette) =>
       borderColor: c.border,
     },
     featuredImage: { width: '100%', aspectRatio: 16 / 9, backgroundColor: c.border, overflow: 'hidden' },
+    // Szeroki ekran: zdjęcie z lewej, tekst z prawej.
+    featuredWide: { flexDirection: 'row' },
+    imageWide: { width: '45%', alignSelf: 'flex-start' },
+    bodyWide: { flex: 1, justifyContent: 'center' },
     playCircle: {
       position: 'absolute',
       top: '50%',

@@ -2,8 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router, Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { type ColorValue, Pressable, StyleSheet, Text, View } from 'react-native';
+import { type ColorValue, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLandscape } from '@/lib/layout';
 import { useSaved } from '@/lib/saved';
 import { useTheme } from '@/lib/settings';
 
@@ -18,14 +20,21 @@ const icon = (name: IconName) => {
   return TabIcon;
 };
 
+// Napis „Telewizja Sudecka” jest częścią logo, więc logo musi być na tyle duże, żeby dało się go przeczytać.
+// Proporcje pliku logo-white.webp: 700 × 610. W poziomie telefon ma mało miejsca w pionie, więc logo jest mniejsze.
+const LOGO_RATIO = 700 / 610;
+const LOGO_HEIGHT = { portrait: 64, landscape: 50 };
+const LOGO_MARGIN = { portrait: 7, landscape: 4 };
+
 function BrandTitle() {
+  const size = LOGO_HEIGHT[useLandscape() ? 'landscape' : 'portrait'];
   return (
-    <View style={styles.brand}>
-      <Image source={logo} style={styles.logo} contentFit="contain" />
-      <Text style={styles.brandText} numberOfLines={1}>
-        TV Sudecka
-      </Text>
-    </View>
+    <Image
+      source={logo}
+      style={{ height: size, width: size * LOGO_RATIO }}
+      contentFit="contain"
+      accessibilityLabel="Telewizja Sudecka"
+    />
   );
 }
 
@@ -42,21 +51,40 @@ function HeaderButtons() {
 export default function TabLayout() {
   const { c } = useTheme();
   const { saved } = useSaved();
+  const insets = useSafeAreaInsets();
+  const layout = useLandscape() ? 'landscape' : 'portrait';
   return (
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: c.header },
         headerTintColor: '#fff',
+        headerShadowVisible: false,
         headerTitleStyle: { fontWeight: '700' },
         headerRight: HeaderButtons,
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.muted,
-        tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border },
+        // Przy dużej czcionce w telefonie „Wiadomości” nie mieszczą się w zakładce i zamiast napisu jest „Wiadomo...”.
+        tabBarAllowFontScaling: false,
+        // Domyślna wysokość ucina ogonki liter w podpisach na telefonach bez paska gestów.
+        tabBarStyle: {
+          backgroundColor: c.tabBar,
+          borderTopColor: c.border,
+          height: (layout === 'landscape' ? 48 : 58) + insets.bottom,
+        },
         sceneStyle: { backgroundColor: c.background },
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: 'Wiadomości', headerTitle: BrandTitle, tabBarIcon: icon('newspaper-outline') }}
+        options={{
+          title: 'Wiadomości',
+          headerTitle: BrandTitle,
+          headerTitleAlign: 'center',
+          headerStyle: {
+            backgroundColor: c.header,
+            height: insets.top + LOGO_HEIGHT[layout] + 2 * LOGO_MARGIN[layout],
+          },
+          tabBarIcon: icon('newspaper-outline'),
+        }}
       />
       <Tabs.Screen name="wideo" options={{ title: 'Wideo', tabBarIcon: icon('play-circle-outline') }} />
       <Tabs.Screen
@@ -78,8 +106,5 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  logo: { width: 34, height: 30 },
-  brandText: { color: '#fff', fontSize: 18, fontWeight: '700' },
   headerButtons: { flexDirection: 'row', alignItems: 'center', gap: 16, marginRight: 14 },
 });

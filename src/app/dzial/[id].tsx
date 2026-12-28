@@ -8,7 +8,7 @@ export default function CategoryScreen() {
   return (
     <>
       <Stack.Screen options={{ title: name ?? 'Dział' }} />
-      <ArticleList source={Number(id)} />
+      <ArticleList source={parseInt(id, 10) || undefined} />
     </>
   );
 }

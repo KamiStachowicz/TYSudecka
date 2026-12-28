@@ -1,14 +1,16 @@
 // Proxy tylko do testów wersji przeglądarkowej (npm run web): kanały RSS nie wysyłają nagłówków CORS.
 // Aplikacje na iPhone i Androida nie korzystają z niego.
 import http from 'node:http';
+import { createRequire } from 'node:module';
 
-const ALLOWED = ['https://www.tvsudecka.pl/', 'https://www.youtube.com/feeds/'];
+// Ta sama lista dozwolonych adresów co w wersji na Vercelu.
+const { isAllowed } = createRequire(import.meta.url)('../api/proxy.js');
 
 http
   .createServer(async (req, res) => {
     const target = new URL(req.url ?? '/', 'http://localhost').searchParams.get('url') ?? '';
     res.setHeader('Access-Control-Allow-Origin', '*');
-    if (!ALLOWED.some((prefix) => target.startsWith(prefix))) {
+    if (!isAllowed(target)) {
       res.writeHead(403).end('Niedozwolony adres');
       return;
     }
@@ -20,4 +22,5 @@ http
       res.writeHead(502).end(String(e));
     }
   })
-  .listen(8787, () => console.log('CORS proxy: http://localhost:8787'));
+  // Tylko ten komputer: inne urządzenia w sieci Wi-Fi nie mogą korzystać z proxy.
+  .listen(8787, 'localhost', () => console.log('CORS proxy: http://localhost:8787'));

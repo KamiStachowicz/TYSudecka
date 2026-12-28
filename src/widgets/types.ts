@@ -1,4 +1,4 @@
 export type LatestNewsProps = {
-  items: { title: string; time: string }[];
+  items: { id: string; title: string; time: string }[];
   updated: string;
 };

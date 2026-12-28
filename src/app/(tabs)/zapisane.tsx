@@ -4,6 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ArticleCard } from '@/components/ArticleCard';
 import { EmptyView } from '@/components/StateViews';
+import { useListColumn } from '@/lib/layout';
 import { useSaved } from '@/lib/saved';
 import { useStyles, useTheme } from '@/lib/settings';
 import type { Palette } from '@/lib/theme';
@@ -11,6 +12,7 @@ import type { Palette } from '@/lib/theme';
 export default function SavedScreen() {
   const styles = useStyles(makeStyles);
   const { c } = useTheme();
+  const column = useListColumn();
   const { saved, remove } = useSaved();
 
   return (
@@ -21,24 +23,26 @@ export default function SavedScreen() {
       keyExtractor={(a) => a.id}
       ListHeaderComponent={
         saved.length ? (
-          <View style={styles.info}>
-            <Ionicons name="cloud-offline-outline" size={16} color={c.muted} />
-            <Text style={styles.infoText}>
-              Zapisane artykuły przeczytasz też bez internetu.
-            </Text>
+          <View style={column}>
+            <View style={styles.info}>
+              <Ionicons name="cloud-offline-outline" size={16} color={c.muted} />
+              <Text style={styles.infoText}>Zapisane artykuły przeczytasz też bez internetu.</Text>
+            </View>
           </View>
         ) : undefined
       }
       renderItem={({ item }) => (
-        <View>
-          <ArticleCard article={item} />
-          <Pressable
-            style={styles.remove}
-            hitSlop={8}
-            onPress={() => remove(item.id)}
-            accessibilityLabel={`Usuń z zapisanych: ${item.title}`}>
-            <Ionicons name="close-circle" size={22} color={c.muted} />
-          </Pressable>
+        <View style={column}>
+          <View>
+            <ArticleCard article={item} />
+            <Pressable
+              style={styles.remove}
+              hitSlop={8}
+              onPress={() => remove(item.id)}
+              accessibilityLabel={`Usuń z zapisanych: ${item.title}`}>
+              <Ionicons name="close-circle" size={22} color={c.muted} />
+            </Pressable>
+          </View>
         </View>
       )}
       ListEmptyComponent={

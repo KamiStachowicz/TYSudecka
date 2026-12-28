@@ -17,12 +17,15 @@ import {
   View,
 } from 'react-native';
 
+import { COLUMN } from '@/lib/layout';
 import { useStyles, useTheme } from '@/lib/settings';
 import { NEWSROOM_EMAIL, type Palette } from '@/lib/theme';
 
 const MAX_ATTACHMENTS = 5;
+// Większość skrzynek (np. Gmail) nie przyjmuje wiadomości powyżej 25 MB, a załączniki w e-mailu rosną o ok. 1/3.
+const MAX_MAIL_BYTES = 18 * 1024 * 1024;
 
-type Attachment = { uri: string; isVideo: boolean };
+type Attachment = { uri: string; isVideo: boolean; size: number };
 
 function notify(title: string, message: string) {
   if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`);
@@ -49,9 +52,11 @@ export default function SendTipScreen() {
       quality: 0.8,
     });
     if (result.canceled) return;
-    const picked = result.assets.map((a) => ({ uri: a.uri, isVideo: a.type === 'video' }));
+    const picked = result.assets.map((a) => ({ uri: a.uri, isVideo: a.type === 'video', size: a.fileSize ?? 0 }));
     setAttachments((prev) => [...prev, ...picked].slice(0, MAX_ATTACHMENTS));
   };
+
+  const totalBytes = attachments.reduce((sum, a) => sum + a.size, 0);
 
   const body = () =>
     [
@@ -74,14 +79,27 @@ export default function SendTipScreen() {
     const subject = `Informacja od widza${place.trim() ? ` – ${place.trim()}` : ''}`;
     setSending(true);
     try {
-      if (await MailComposer.isAvailableAsync()) {
+      // W przeglądarce MailComposer gubi załączniki bez ostrzeżenia, więc tam idziemy ścieżką mailto poniżej.
+      if (Platform.OS !== 'web' && (await MailComposer.isAvailableAsync())) {
         const res = await MailComposer.composeAsync({
           recipients: [NEWSROOM_EMAIL],
           subject,
           body: body(),
           attachments: attachments.map((a) => a.uri),
         });
-        if (res.status === MailComposer.MailComposerStatus.SENT) {
+        if (Platform.OS === 'android') {
+          // Android zawsze zwraca „sent”, także gdy ktoś wrócił bez wysyłania, więc nie obiecujemy, że doszło,
+          // i zostawiamy wypełniony formularz.
+          notify(
+            'Sprawdź, czy wiadomość wyszła',
+            'Jeśli wiadomość została wysłana w aplikacji pocztowej, redakcja ją dostanie. Dziękujemy! Jeśli nie, możesz wysłać ją stąd jeszcze raz.',
+          );
+        } else if (res.status === MailComposer.MailComposerStatus.SAVED) {
+          notify(
+            'Zapisano wersję roboczą',
+            'Wiadomość czeka w wersjach roboczych w aplikacji Mail. Wyślij ją stamtąd.',
+          );
+        } else if (res.status === MailComposer.MailComposerStatus.SENT) {
           notify('Dziękujemy!', 'Twoja informacja trafiła do redakcji Telewizji Sudeckiej.');
           router.back();
         }
@@ -159,6 +177,16 @@ export default function SendTipScreen() {
           )}
         </View>
 
+        {totalBytes > MAX_MAIL_BYTES && (
+          <View style={styles.warning} accessibilityRole="alert">
+            <Ionicons name="alert-circle-outline" size={18} color={c.live} />
+            <Text style={styles.warningText}>
+              Załączniki mają razem {Math.round(totalBytes / 1024 / 1024)} MB i poczta może ich nie wysłać. Usuń część
+              albo wybierz krótszy film.
+            </Text>
+          </View>
+        )}
+
         <Text style={styles.label}>Twoje imię (opcjonalnie)</Text>
         <TextInput style={styles.input} value={name} onChangeText={setName} placeholderTextColor={c.muted} />
 
@@ -187,7 +215,7 @@ export default function SendTipScreen() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
-    content: { padding: 16, paddingBottom: 40 },
+    content: { ...COLUMN, padding: 16, paddingBottom: 40 },
     intro: { flexDirection: 'row', gap: 12, backgroundColor: c.tint, padding: 14, borderRadius: 12, marginBottom: 6 },
     introText: { flex: 1, fontSize: 14, lineHeight: 20, color: c.text },
     label: { fontSize: 14, fontWeight: '600', color: c.text, marginTop: 16, marginBottom: 6 },
@@ -224,6 +252,8 @@ const makeStyles = (c: Palette) =>
       alignItems: 'center',
       justifyContent: 'center',
     },
+    warning: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 10 },
+    warningText: { flex: 1, fontSize: 13, lineHeight: 18, color: c.text },
     send: {
       flexDirection: 'row',
       gap: 8,

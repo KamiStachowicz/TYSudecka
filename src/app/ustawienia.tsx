@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SectionTitle, SettingRow } from '@/components/SettingRow';
+import { COLUMN } from '@/lib/layout';
 import { enableNewsNotifications, notificationsSupported } from '@/lib/notifications';
 import {
   type ListVideoMode,
@@ -149,14 +150,16 @@ export default function SettingsScreen() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
-    content: { padding: 16, paddingBottom: 40 },
+    content: { ...COLUMN, padding: 16, paddingBottom: 40 },
     sizes: { flexDirection: 'row', gap: 8 },
     size: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'flex-end',
-      height: 72,
-      paddingBottom: 8,
+      // minHeight, nie height: przy dużej czcionce w telefonie podpis zajmuje dwie linie.
+      minHeight: 72,
+      paddingVertical: 8,
+      paddingHorizontal: 4,
       borderRadius: 12,
       backgroundColor: c.card,
       borderWidth: 1,
@@ -164,7 +167,7 @@ const makeStyles = (c: Palette) =>
     },
     sizeActive: { backgroundColor: c.button, borderColor: c.button },
     sizeA: { fontWeight: '700', color: c.text },
-    sizeLabel: { fontSize: 11, color: c.muted, marginTop: 2 },
+    sizeLabel: { fontSize: 11, color: c.muted, marginTop: 2, textAlign: 'center' },
     preview: { color: c.text, marginTop: 12, marginHorizontal: 4 },
     hint: { fontSize: 12, lineHeight: 17, color: c.muted, marginTop: 8, marginHorizontal: 4 },
     version: { textAlign: 'center', fontSize: 12, marginTop: 28 },

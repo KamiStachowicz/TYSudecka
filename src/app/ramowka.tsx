@@ -4,6 +4,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 
 import { ErrorView, Loading } from '@/components/StateViews';
 import { fetchSchedule } from '@/lib/feeds';
+import { COLUMN } from '@/lib/layout';
 import { useStyles, useTheme } from '@/lib/settings';
 import { type Palette, SITE_URL } from '@/lib/theme';
 import { useFeed } from '@/lib/useFeed';
@@ -71,7 +72,7 @@ export default function ScheduleScreen() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
-    content: { padding: 16, paddingBottom: 32 },
+    content: { ...COLUMN, padding: 16, paddingBottom: 32 },
     days: { flexDirection: 'row', gap: 6, marginBottom: 16 },
     day: {
       flex: 1,

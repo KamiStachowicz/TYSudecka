@@ -45,12 +45,18 @@ function withProxy(url: string) {
 
 // Bez limitu przy słabym zasięgu ekran ładowania potrafi wisieć minutę, zanim pokaże błąd z przyciskiem „Spróbuj ponownie”.
 const FETCH_TIMEOUT_MS = 15000;
+// Bez nagłówka podobnego do przeglądarki tvsudecka.pl oddaje wyszukiwarkę z pustą listą wyników.
+// W wersji web taki sam nagłówek dodaje proxy (przeglądarka nie pozwala go zmienić).
+const USER_AGENT = 'Mozilla/5.0 TVSudeckaApp';
 
 async function fetchText(url: string, accept = 'text/html') {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(withProxy(url), { headers: { Accept: accept }, signal: controller.signal });
+    const res = await fetch(withProxy(url), {
+      headers: { Accept: accept, ...(Platform.OS === 'web' ? {} : { 'User-Agent': USER_AGENT }) },
+      signal: controller.signal,
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.text();
   } finally {
@@ -82,6 +88,8 @@ export async function fetchArticlesFrom(categoryIds: number[], limit = 40): Prom
 }
 
 export async function getArticle(id: string): Promise<Article | null> {
+  // Numer może pochodzić z linku spoza aplikacji (tvsudecka://artykul/…), a trafia do adresu strony.
+  if (!/^\d+$/.test(id)) return null;
   if (articleCache.has(id)) return articleCache.get(id)!;
   // Starszych artykułów (np. z wyszukiwarki lub powiadomienia) nie ma w RSS, więc czytamy stronę artykułu.
   try {
@@ -177,12 +185,12 @@ const DAYS: [string, string][] = [
   ['sunday', 'Nd'],
 ];
 
-// Czy stacja wpisała jakikolwiek program. Menu pokazuje „Program TV” dopiero wtedy, gdy ramówka nie jest pusta,
-// więc gdy stacja ją uzupełni, pozycja pojawi się sama. Wynik pamiętamy do końca działania aplikacji.
+// Czy stacja wpisała jakikolwiek program (pozycję z godziną; sam komunikat na stronie to jeszcze nie ramówka).
+// Menu pokazuje „Program TV” dopiero wtedy, gdy ramówka nie jest pusta, więc gdy stacja ją uzupełni, pozycja pojawi się sama. Wynik pamiętamy do końca działania aplikacji.
 let scheduleCheck: Promise<boolean> | null = null;
 export function hasSchedule(): Promise<boolean> {
   scheduleCheck ??= fetchSchedule()
-    .then((days) => days.some((d) => d.items.length > 0))
+    .then((days) => days.some((d) => d.items.some((i) => i.time)))
     .catch(() => {
       scheduleCheck = null;
       return false;
@@ -223,7 +231,8 @@ export async function fetchVideos(): Promise<Video[]> {
     const short = links.some((l) => String(l?.['@_href'] ?? '').includes('/shorts/'));
     return {
       id,
-      title: decodeEntities(text(e.title)),
+      // Shorts mają własną plakietkę, więc hasztag w tytule jest zbędny.
+      title: decodeEntities(text(e.title)).replace(/\s*#shorts?\b/gi, ''),
       date: parseDate(text(e.published)),
       thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
       description: decodeEntities(text(e['media:group']?.['media:description'])),

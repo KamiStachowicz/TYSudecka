@@ -16,6 +16,7 @@ export default function ArticleScreen() {
   const saved = useSaved();
   const [article, setArticle] = useState<Article | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -41,7 +42,7 @@ export default function ArticleScreen() {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, attempt]);
 
   const html = useMemo(() => (article ? articleHtml(article, { c, scale: textScale }) : ''), [article, c, textScale]);
   const isSaved = article ? saved.isSaved(article.id) : false;
@@ -83,7 +84,10 @@ export default function ArticleScreen() {
       />
       {status === 'loading' && <Loading />}
       {status === 'missing' && (
-        <ErrorView message="Nie udało się otworzyć artykułu. Sprawdź połączenie z internetem albo spróbuj później." />
+        <ErrorView
+          message="Nie udało się otworzyć artykułu. Sprawdź połączenie z internetem."
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       )}
       {status === 'ready' && (
         <View style={{ flex: 1, backgroundColor: c.card }}>
@@ -95,5 +99,6 @@ export default function ArticleScreen() {
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: 20, alignItems: 'center' },
+  // Na telefonie margines przy krawędzi dodaje system, w przeglądarce nie.
+  actions: { flexDirection: 'row', gap: 20, alignItems: 'center', marginRight: Platform.OS === 'web' ? 16 : 0 },
 });

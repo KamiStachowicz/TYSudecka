@@ -5,12 +5,14 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } f
 import { ArticleCard } from '@/components/ArticleCard';
 import { EmptyView, ErrorView } from '@/components/StateViews';
 import { type Article, searchArticles } from '@/lib/feeds';
+import { useListColumn } from '@/lib/layout';
 import { useStyles, useTheme } from '@/lib/settings';
 import type { Palette } from '@/lib/theme';
 
 export default function SearchScreen() {
   const styles = useStyles(makeStyles);
   const { c } = useTheme();
+  const column = useListColumn();
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [results, setResults] = useState<Article[]>([]);
@@ -48,29 +50,35 @@ export default function SearchScreen() {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.bar}>
-        <Ionicons name="search" size={18} color={c.muted} />
-        <TextInput
-          style={styles.input}
-          value={query}
-          onChangeText={setQuery}
-          onSubmitEditing={() => run(query, 1)}
-          placeholder="Szukaj w artykułach, np. Świdnica, basen"
-          placeholderTextColor={c.muted}
-          returnKeyType="search"
-          autoFocus
-          autoCorrect={false}
-        />
-        {query ? (
-          <Pressable hitSlop={8} onPress={() => setQuery('')} accessibilityLabel="Wyczyść">
-            <Ionicons name="close-circle" size={18} color={c.muted} />
-          </Pressable>
-        ) : null}
+      <View style={column}>
+        <View style={styles.bar}>
+          <Ionicons name="search" size={18} color={c.muted} />
+          <TextInput
+            style={styles.input}
+            value={query}
+            onChangeText={setQuery}
+            onSubmitEditing={() => run(query, 1)}
+            placeholder="Szukaj w artykułach, np. Świdnica, basen"
+            placeholderTextColor={c.muted}
+            returnKeyType="search"
+            autoFocus
+            autoCorrect={false}
+          />
+          {query ? (
+            <Pressable hitSlop={8} onPress={() => setQuery('')} accessibilityLabel="Wyczyść">
+              <Ionicons name="close-circle" size={18} color={c.muted} />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
       <FlatList
         data={results}
         keyExtractor={(a) => a.id}
-        renderItem={({ item }) => <ArticleCard article={item} />}
+        renderItem={({ item }) => (
+          <View style={column}>
+            <ArticleCard article={item} />
+          </View>
+        )}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         onEndReachedThreshold={0.4}
@@ -100,7 +108,9 @@ const makeStyles = (c: Palette) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 8,
-      margin: 12,
+      marginHorizontal: 16,
+      marginTop: 12,
+      marginBottom: 4,
       paddingHorizontal: 12,
       borderRadius: 12,
       backgroundColor: c.card,

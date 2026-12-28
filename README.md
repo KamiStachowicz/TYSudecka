@@ -8,7 +8,7 @@ Aplikacja w Expo (React Native): jeden kod na iOS, Androida i przeglądarkę.
 |---|---|
 | **Wiadomości** – najnowsze artykuły, „Moje” (ulubione miejscowości) + szybkie filtry | RSS `tvsudecka.pl/rss/articles/pl` |
 | **Wideo** – najnowsze filmy, odtwarzane w aplikacji | kanał RSS YouTube TVSUDECKA PL |
-| **Na żywo** – transmisja z YouTube | `youtube.com/embed/live_stream?channel=…` |
+| **Na żywo** – transmisja z YouTube, a gdy jej nie ma, informacja „Aktualnie nie nadajemy na żywo” | `youtube.com/embed/live_stream?channel=…` |
 | **Zapisane** – artykuły do przeczytania później, także offline | pamięć telefonu |
 | **Menu** – miejscowości, Program TV, Wyślij info, Szukaj, Ustawienia, działy, kontakt | RSS działu `…/rss/articles/pl/<id>` |
 
@@ -76,7 +76,7 @@ W przeglądarce nie ma powiadomień ani widżetu, tak jak w podglądzie `npx exp
 ## Polityka prywatności
 
 Sklepy wymagają linku do polityki prywatności w aplikacji i w App Store Connect. Aplikacja ma własny ekran
-**Ustawienia → Prywatność** (`src/app/prywatnosc.tsx`) z opisem, co dzieje się z danymi, i linkiem do pełnej polityki
+**Menu → Polityka prywatności** i **Ustawienia → Prywatność** (`src/app/prywatnosc.tsx`) z opisem, co dzieje się z danymi, i linkiem do pełnej polityki
 stacji (`tvsudecka.pl/s/10/polityka-prywatnosci`). W wersji web ten sam ekran ma adres `/prywatnosc`, który można podać
 w App Store Connect jako „Privacy Policy URL”. Najlepiej, żeby stacja dopisała też akapit o aplikacji do polityki na swojej
 stronie. Aplikacja nie wyświetla reklam, nie ma statystyk i nie zbiera danych osobowych; zgłoszenia do redakcji idą
@@ -110,6 +110,21 @@ Identyfikator aplikacji: `pl.tvsudecka.app` (zmień w `app.json`, jeśli trzeba)
 **Ważne:** treści, nazwa i logo należą do Telewizji Sudeckiej. Przed publikacją w sklepach potrzebna jest zgoda
 stacji, a najlepiej publikacja z jej konta deweloperskiego.
 
+## Testy i bezpieczeństwo
+
+```bash
+npm test            # testy: daty, filmy, treść artykułów, wyszukiwarka, powiadomienia, proxy
+npm run typecheck
+npm run lint
+```
+
+- W repozytorium nie ma kluczy ani haseł i aplikacja ich nie potrzebuje. Certyfikaty i klucze do podpisywania trzyma EAS;
+  pliki `.p8`, `.p12`, `.jks` i `.env*.local` są w `.gitignore`.
+- Treść artykułów przychodzi z zewnątrz (RSS), więc strona artykułu ma Content-Security-Policy: skrypty z treści się nie
+  uruchamiają, a ramki mogą ładować tylko YouTube, Facebooka i tvsudecka.pl (`articleHtml` w `src/lib/html.ts`).
+- Proxy wersji web (`api/proxy.js`) przepuszcza tylko adresy, które aplikacja czyta, i sprawdza przekierowania.
+- Na Androidzie zablokowane są zbędne uprawnienia (`blockedPermissions` w `app.json`).
+
 ## Struktura
 
 - `src/app/` – ekrany (Expo Router): `(tabs)/` zakładki, `artykul/[id]`, `dzial/[id]`, `wideo/[id]`
@@ -118,6 +133,7 @@ stacji, a najlepiej publikacja z jej konta deweloperskiego.
 - `src/lib/html.ts` – szablon HTML artykułu i odtwarzacza YouTube
 - `src/lib/settings.tsx` – ustawienia użytkownika, motyw jasny/ciemny, rozmiar tekstu
 - `src/lib/saved.tsx` – zapisane artykuły (offline)
+- `src/lib/layout.ts`, `src/components/PlayerLayout.tsx` – układ na telefonie w poziomie i na tablecie
 - `src/lib/notifications.ts` – sprawdzanie nowych artykułów w tle i powiadomienia
 - `src/widgets/` – widżet na ekran główny (`.ios.tsx` SwiftUI, `.android.tsx` Jetpack Compose)
 - `src/app/szukaj.tsx`, `ramowka.tsx`, `wyslij.tsx`, `ustawienia.tsx`, `miejscowosci.tsx` – ekrany

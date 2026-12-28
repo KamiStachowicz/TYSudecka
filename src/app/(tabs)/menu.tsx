@@ -7,6 +7,7 @@ import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { SectionTitle, SettingRow } from '@/components/SettingRow';
 import { CATEGORY_GROUPS } from '@/lib/categories';
 import { hasSchedule } from '@/lib/feeds';
+import { COLUMN } from '@/lib/layout';
 import { useSettings, useStyles, useTheme } from '@/lib/settings';
 import { CONTACT_URL, FACEBOOK_URL, type Palette, SITE_URL, YOUTUBE_CHANNEL_URL } from '@/lib/theme';
 
@@ -58,12 +59,16 @@ export default function MenuScreen() {
             detail={towns ? String(towns) : undefined}
             onPress={() => router.push('/miejscowosci')}
           />
-          {showSchedule && (
-            <SettingRow icon="tv-outline" label="Program TV" onPress={() => router.push('/ramowka')} />
-          )}
+          {showSchedule && <SettingRow icon="tv-outline" label="Program TV" onPress={() => router.push('/ramowka')} />}
           <SettingRow icon="camera-outline" label="Wyślij info do redakcji" onPress={() => router.push('/wyslij')} />
           <SettingRow icon="search-outline" label="Szukaj artykułów" onPress={() => router.push('/szukaj')} />
-          <SettingRow last icon="settings-outline" label="Ustawienia" onPress={() => router.push('/ustawienia')} />
+          <SettingRow icon="settings-outline" label="Ustawienia" onPress={() => router.push('/ustawienia')} />
+          <SettingRow
+            last
+            icon="shield-checkmark-outline"
+            label="Polityka prywatności"
+            onPress={() => router.push('/prywatnosc')}
+          />
         </View>
       }
       renderSectionHeader={({ section }) => {
@@ -121,7 +126,7 @@ export default function MenuScreen() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     list: { flex: 1, backgroundColor: c.background },
-    content: { padding: 16, paddingBottom: 32 },
+    content: { ...COLUMN, padding: 16, paddingBottom: 32 },
     note: { textAlign: 'center', fontSize: 12, marginTop: 20 },
     collapsible: { marginTop: 18 },
   });

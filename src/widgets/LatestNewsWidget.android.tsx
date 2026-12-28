@@ -1,5 +1,5 @@
 import { Column, Row, Text } from '@expo/ui/jetpack-compose';
-import { background, fillMaxSize, fillMaxWidth, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
+import { background, fillMaxSize, fillMaxWidth, openURL, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import type { LatestNewsProps } from './types';
@@ -15,7 +15,13 @@ const LatestNewsWidget = (props: LatestNewsProps, environment: WidgetEnvironment
   return (
     <Column
       verticalArrangement={{ spacedBy: 8 }}
-      modifiers={[fillMaxSize(), background(dark ? '#171e1a' : '#ffffff'), paddingAll(12)]}>
+      modifiers={[
+        fillMaxSize(),
+        background(dark ? '#171e1a' : '#ffffff'),
+        paddingAll(12),
+        // Nagłówek otwiera swój artykuł, każde inne miejsce widżetu otwiera aplikację.
+        openURL('tvsudecka://'),
+      ]}>
       <Row modifiers={[fillMaxWidth()]}>
         <Text color={green} style={{ fontSize: 13, fontWeight: 'bold' }}>
           Telewizja Sudecka
@@ -30,7 +36,7 @@ const LatestNewsWidget = (props: LatestNewsProps, environment: WidgetEnvironment
         </Text>
       ) : (
         props.items.slice(0, 3).map((item, i) => (
-          <Column key={i}>
+          <Column key={i} modifiers={[fillMaxWidth(), openURL('tvsudecka://artykul/' + item.id)]}>
             <Text color={text} maxLines={2} overflow="ellipsis" style={{ fontSize: 14, fontWeight: 'bold' }}>
               {item.title}
             </Text>

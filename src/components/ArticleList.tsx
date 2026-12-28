@@ -1,11 +1,12 @@
 import { useIsFocused } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { type ReactElement, useCallback, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, type ListViewToken } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View, type ListViewToken } from 'react-native';
 
 import { ArticleCard } from './ArticleCard';
 import { EmptyView, ErrorView, Loading } from './StateViews';
 import { type Article, fetchArticles, fetchArticlesFrom } from '@/lib/feeds';
+import { useListColumn } from '@/lib/layout';
 import { useSettings, useStyles, useTheme } from '@/lib/settings';
 import { type Palette, SITE_URL } from '@/lib/theme';
 import { useFeed } from '@/lib/useFeed';
@@ -18,10 +19,11 @@ type Props = {
   onLoaded?: (items: Article[]) => void;
 };
 
-
 const VIEWABILITY = { itemVisiblePercentThreshold: 70, minimumViewTime: 250 };
+
 export function ArticleList({ source, header, onLoaded }: Props) {
   const styles = useStyles(makeStyles);
+  const column = useListColumn();
   const { c } = useTheme();
   const key = Array.isArray(source) ? source.join(',') : source;
   const { items, loading, refreshing, error, refresh, retry } = useFeed(async () => {
@@ -54,9 +56,9 @@ export function ArticleList({ source, header, onLoaded }: Props) {
       onViewableItemsChanged={onViewableItemsChanged}
       viewabilityConfig={VIEWABILITY}
       renderItem={({ item, index }) => (
-        <>
+        <View style={column}>
           <ArticleCard article={item} featured={index === 0} playing={item.id === playingId} />
-        </>
+        </View>
       )}
       ListHeaderComponent={header}
       ListEmptyComponent={
@@ -70,9 +72,11 @@ export function ArticleList({ source, header, onLoaded }: Props) {
       }
       ListFooterComponent={
         items.length > 0 && !loading ? (
-          <Pressable style={styles.more} onPress={() => WebBrowser.openBrowserAsync(moreUrl)}>
-            <Text style={styles.moreText}>Starsze artykuły na tvsudecka.pl</Text>
-          </Pressable>
+          <View style={column}>
+            <Pressable style={styles.more} onPress={() => WebBrowser.openBrowserAsync(moreUrl)}>
+              <Text style={styles.moreText}>Starsze artykuły na tvsudecka.pl</Text>
+            </Pressable>
+          </View>
         ) : undefined
       }
       refreshControl={

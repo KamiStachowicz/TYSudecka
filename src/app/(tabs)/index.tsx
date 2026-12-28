@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArticleList } from '@/components/ArticleList';
 import { QUICK_CATEGORIES } from '@/lib/categories';
@@ -18,6 +19,7 @@ export default function NewsScreen() {
   const styles = useStyles(makeStyles);
   const { c } = useTheme();
   const { settings } = useSettings();
+  const insets = useSafeAreaInsets();
   const towns = settings.favouriteTowns;
   const [selected, setSelected] = useState(LATEST);
 
@@ -27,9 +29,8 @@ export default function NewsScreen() {
 
   const onLoaded = useCallback(
     (items: Article[]) => {
-      if (active !== LATEST) return;
-      updateNewsWidget(items);
       markArticlesSeen(items.map((a) => a.id));
+      if (active === LATEST) updateNewsWidget(items);
     },
     [active],
   );
@@ -57,7 +58,7 @@ export default function NewsScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
+          contentContainerStyle={[styles.chips, { paddingLeft: 12 + insets.left, paddingRight: 12 + insets.right }]}
           style={styles.chipBar}>
           {chip(LATEST, 'Najnowsze')}
           {towns.length ? (
@@ -83,7 +84,7 @@ const makeStyles = (c: Palette) =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderColor: c.border,
     },
-    chips: { paddingHorizontal: 12, paddingVertical: 10, gap: 8 },
+    chips: { paddingVertical: 10, gap: 8 },
     chip: {
       flexDirection: 'row',
       alignItems: 'center',

@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as WebBrowser from 'expo-web-browser';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { COLUMN } from '@/lib/layout';
 import { useStyles, useTheme } from '@/lib/settings';
 import { NEWSROOM_EMAIL, type Palette, PRIVACY_URL } from '@/lib/theme';
 
@@ -90,7 +91,7 @@ export default function PrivacyScreen() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
-    content: { padding: 18, paddingBottom: 40, gap: 4 },
+    content: { ...COLUMN, padding: 18, paddingBottom: 40, gap: 4 },
     title: { fontSize: 22, lineHeight: 28, fontWeight: '700', color: c.text },
     updated: { fontSize: 13, color: c.muted, marginTop: 4, marginBottom: 8 },
     section: { marginTop: 14, gap: 6 },
