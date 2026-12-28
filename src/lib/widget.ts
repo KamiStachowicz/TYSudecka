@@ -37,7 +37,7 @@ export function updateNewsWidget(articles: Article[]) {
   const now = new Date();
   try {
     w.updateSnapshot({
-      items: articles.slice(0, 5).map((a) => ({ title: a.title, time: shortDate(a.date) })),
+      items: articles.slice(0, 5).map((a) => ({ id: a.id, title: a.title, time: shortDate(a.date) })),
       updated: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
     });
   } catch (e) {
