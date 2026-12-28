@@ -76,7 +76,7 @@ W przeglądarce nie ma powiadomień ani widżetu, tak jak w podglądzie `npx exp
 ## Polityka prywatności
 
 Sklepy wymagają linku do polityki prywatności w aplikacji i w App Store Connect. Aplikacja ma własny ekran
-**Ustawienia → Prywatność** (`src/app/prywatnosc.tsx`) z opisem, co dzieje się z danymi, i linkiem do pełnej polityki
+**Menu → Polityka prywatności** i **Ustawienia → Prywatność** (`src/app/prywatnosc.tsx`) z opisem, co dzieje się z danymi, i linkiem do pełnej polityki
 stacji (`tvsudecka.pl/s/10/polityka-prywatnosci`). W wersji web ten sam ekran ma adres `/prywatnosc`, który można podać
 w App Store Connect jako „Privacy Policy URL”. Najlepiej, żeby stacja dopisała też akapit o aplikacji do polityki na swojej
 stronie. Aplikacja nie wyświetla reklam, nie ma statystyk i nie zbiera danych osobowych; zgłoszenia do redakcji idą

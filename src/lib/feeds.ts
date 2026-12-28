@@ -177,12 +177,12 @@ const DAYS: [string, string][] = [
   ['sunday', 'Nd'],
 ];
 
-// Czy stacja wpisała jakikolwiek program. Menu pokazuje „Program TV” dopiero wtedy, gdy ramówka nie jest pusta,
-// więc gdy stacja ją uzupełni, pozycja pojawi się sama. Wynik pamiętamy do końca działania aplikacji.
+// Czy stacja wpisała jakikolwiek program (pozycję z godziną; sam komunikat na stronie to jeszcze nie ramówka).
+// Menu pokazuje „Program TV” dopiero wtedy, gdy ramówka nie jest pusta, więc gdy stacja ją uzupełni, pozycja pojawi się sama. Wynik pamiętamy do końca działania aplikacji.
 let scheduleCheck: Promise<boolean> | null = null;
 export function hasSchedule(): Promise<boolean> {
   scheduleCheck ??= fetchSchedule()
-    .then((days) => days.some((d) => d.items.length > 0))
+    .then((days) => days.some((d) => d.items.some((i) => i.time)))
     .catch(() => {
       scheduleCheck = null;
       return false;

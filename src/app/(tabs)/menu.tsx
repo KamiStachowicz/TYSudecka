@@ -58,12 +58,16 @@ export default function MenuScreen() {
             detail={towns ? String(towns) : undefined}
             onPress={() => router.push('/miejscowosci')}
           />
-          {showSchedule && (
-            <SettingRow icon="tv-outline" label="Program TV" onPress={() => router.push('/ramowka')} />
-          )}
+          {showSchedule && <SettingRow icon="tv-outline" label="Program TV" onPress={() => router.push('/ramowka')} />}
           <SettingRow icon="camera-outline" label="Wyślij info do redakcji" onPress={() => router.push('/wyslij')} />
           <SettingRow icon="search-outline" label="Szukaj artykułów" onPress={() => router.push('/szukaj')} />
-          <SettingRow last icon="settings-outline" label="Ustawienia" onPress={() => router.push('/ustawienia')} />
+          <SettingRow icon="settings-outline" label="Ustawienia" onPress={() => router.push('/ustawienia')} />
+          <SettingRow
+            last
+            icon="shield-checkmark-outline"
+            label="Polityka prywatności"
+            onPress={() => router.push('/prywatnosc')}
+          />
         </View>
       }
       renderSectionHeader={({ section }) => {

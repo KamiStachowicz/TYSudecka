@@ -27,9 +27,8 @@ export default function NewsScreen() {
 
   const onLoaded = useCallback(
     (items: Article[]) => {
-      if (active !== LATEST) return;
-      updateNewsWidget(items);
       markArticlesSeen(items.map((a) => a.id));
+      if (active === LATEST) updateNewsWidget(items);
     },
     [active],
   );
