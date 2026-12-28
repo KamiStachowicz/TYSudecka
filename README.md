@@ -8,7 +8,7 @@ Aplikacja w Expo (React Native): jeden kod na iOS, Androida i przeglądarkę.
 |---|---|
 | **Wiadomości** – najnowsze artykuły, „Moje” (ulubione miejscowości) + szybkie filtry | RSS `tvsudecka.pl/rss/articles/pl` |
 | **Wideo** – najnowsze filmy, odtwarzane w aplikacji | kanał RSS YouTube TVSUDECKA PL |
-| **Na żywo** – transmisja z YouTube | `youtube.com/embed/live_stream?channel=…` |
+| **Na żywo** – transmisja z YouTube, a gdy jej nie ma, informacja „Aktualnie nie nadajemy na żywo” | `youtube.com/embed/live_stream?channel=…` |
 | **Zapisane** – artykuły do przeczytania później, także offline | pamięć telefonu |
 | **Menu** – miejscowości, Program TV, Wyślij info, Szukaj, Ustawienia, działy, kontakt | RSS działu `…/rss/articles/pl/<id>` |
 

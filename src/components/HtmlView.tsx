@@ -1,14 +1,14 @@
 import * as WebBrowser from 'expo-web-browser';
 import { StyleSheet } from 'react-native';
-import { WebView } from 'react-native-webview';
+import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { SITE_URL } from '@/lib/theme';
 
-type Props = { html: string };
+type Props = { html: string; onMessage?: (data: string) => void };
 
 // Treść artykułu i odtwarzacze YouTube wyświetlamy w WebView. baseUrl ustawia stronę
 // stacji jako źródło, bo osadzony odtwarzacz YouTube wymaga poprawnego nagłówka Referer.
-export function HtmlView({ html }: Props) {
+export function HtmlView({ html, onMessage }: Props) {
   return (
     <WebView
       style={styles.web}
@@ -18,6 +18,7 @@ export function HtmlView({ html }: Props) {
       allowsFullscreenVideo
       mediaPlaybackRequiresUserAction={false}
       setSupportMultipleWindows={false}
+      onMessage={(e: WebViewMessageEvent) => onMessage?.(e.nativeEvent.data)}
       onShouldStartLoadWithRequest={(req) => {
         // Iframe'y (np. odtwarzacz YouTube) ładują się normalnie, kliknięte linki otwieramy w przeglądarce.
         if (req.isTopFrame === false) return true;

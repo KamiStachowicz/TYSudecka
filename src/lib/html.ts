@@ -115,3 +115,26 @@ export function youtubeHtml(embedUrl: string) {
   allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </body></html>`;
 }
+
+export const LIVE_ON = 'live-on';
+export const LIVE_OFF = 'live-off';
+
+// Odtwarzacz transmisji, który mówi aplikacji (przez onMessage w HtmlView), czy kanał teraz nadaje.
+// Gdy transmisji nie ma, YouTube zgłasza błąd 100, 101 albo 150 zaraz po załadowaniu, a przy trwającej nie zgłasza nic.
+// Inne błędy (np. 153, brak nagłówka Referer) nic nie mówią o transmisji, więc wtedy zostaje zwykły odtwarzacz.
+export function youtubeLiveHtml(embedUrl: string, origin: string) {
+  const url = `${embedUrl}&enablejsapi=1&origin=${encodeURIComponent(origin)}`;
+  return youtubeHtml(url)
+    .replace('<iframe ', '<iframe id="player" ')
+    .replace(
+      '</body>',
+      `<script>
+var timer;
+function send(m){window.ReactNativeWebView?window.ReactNativeWebView.postMessage(m):parent.postMessage(m,'*')}
+function onYouTubeIframeAPIReady(){new YT.Player('player',{events:{
+  onReady:function(){timer=setTimeout(function(){send('${LIVE_ON}')},1500)},
+  onError:function(e){clearTimeout(timer);if([100,101,150].indexOf(e.data)>=0)send('${LIVE_OFF}')}
+}})}
+</script><script src="https://www.youtube.com/iframe_api"></script></body>`,
+    );
+}
