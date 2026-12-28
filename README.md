@@ -110,6 +110,21 @@ Identyfikator aplikacji: `pl.tvsudecka.app` (zmień w `app.json`, jeśli trzeba)
 **Ważne:** treści, nazwa i logo należą do Telewizji Sudeckiej. Przed publikacją w sklepach potrzebna jest zgoda
 stacji, a najlepiej publikacja z jej konta deweloperskiego.
 
+## Testy i bezpieczeństwo
+
+```bash
+npm test            # testy: daty, filmy, treść artykułów, wyszukiwarka, powiadomienia, proxy
+npm run typecheck
+npm run lint
+```
+
+- W repozytorium nie ma kluczy ani haseł i aplikacja ich nie potrzebuje. Certyfikaty i klucze do podpisywania trzyma EAS;
+  pliki `.p8`, `.p12`, `.jks` i `.env*.local` są w `.gitignore`.
+- Treść artykułów przychodzi z zewnątrz (RSS), więc strona artykułu ma Content-Security-Policy: skrypty z treści się nie
+  uruchamiają, a ramki mogą ładować tylko YouTube, Facebooka i tvsudecka.pl (`articleHtml` w `src/lib/html.ts`).
+- Proxy wersji web (`api/proxy.js`) przepuszcza tylko adresy, które aplikacja czyta, i sprawdza przekierowania.
+- Na Androidzie zablokowane są zbędne uprawnienia (`blockedPermissions` w `app.json`).
+
 ## Struktura
 
 - `src/app/` – ekrany (Expo Router): `(tabs)/` zakładki, `artykul/[id]`, `dzial/[id]`, `wideo/[id]`
@@ -118,6 +133,7 @@ stacji, a najlepiej publikacja z jej konta deweloperskiego.
 - `src/lib/html.ts` – szablon HTML artykułu i odtwarzacza YouTube
 - `src/lib/settings.tsx` – ustawienia użytkownika, motyw jasny/ciemny, rozmiar tekstu
 - `src/lib/saved.tsx` – zapisane artykuły (offline)
+- `src/lib/layout.ts`, `src/components/PlayerLayout.tsx` – układ na telefonie w poziomie i na tablecie
 - `src/lib/notifications.ts` – sprawdzanie nowych artykułów w tle i powiadomienia
 - `src/widgets/` – widżet na ekran główny (`.ios.tsx` SwiftUI, `.android.tsx` Jetpack Compose)
 - `src/app/szukaj.tsx`, `ramowka.tsx`, `wyslij.tsx`, `ustawienia.tsx`, `miejscowosci.tsx` – ekrany

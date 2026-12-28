@@ -88,6 +88,8 @@ export async function fetchArticlesFrom(categoryIds: number[], limit = 40): Prom
 }
 
 export async function getArticle(id: string): Promise<Article | null> {
+  // Numer może pochodzić z linku spoza aplikacji (tvsudecka://artykul/…), a trafia do adresu strony.
+  if (!/^\d+$/.test(id)) return null;
   if (articleCache.has(id)) return articleCache.get(id)!;
   // Starszych artykułów (np. z wyszukiwarki lub powiadomienia) nie ma w RSS, więc czytamy stronę artykułu.
   try {
@@ -229,7 +231,8 @@ export async function fetchVideos(): Promise<Video[]> {
     const short = links.some((l) => String(l?.['@_href'] ?? '').includes('/shorts/'));
     return {
       id,
-      title: decodeEntities(text(e.title)),
+      // Shorts mają własną plakietkę, więc hasztag w tytule jest zbędny.
+      title: decodeEntities(text(e.title)).replace(/\s*#shorts?\b/gi, ''),
       date: parseDate(text(e.published)),
       thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
       description: decodeEntities(text(e['media:group']?.['media:description'])),

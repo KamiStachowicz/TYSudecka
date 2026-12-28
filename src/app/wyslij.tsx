@@ -17,6 +17,7 @@ import {
   View,
 } from 'react-native';
 
+import { COLUMN } from '@/lib/layout';
 import { useStyles, useTheme } from '@/lib/settings';
 import { NEWSROOM_EMAIL, type Palette } from '@/lib/theme';
 
@@ -214,7 +215,7 @@ export default function SendTipScreen() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
-    content: { padding: 16, paddingBottom: 40 },
+    content: { ...COLUMN, padding: 16, paddingBottom: 40 },
     intro: { flexDirection: 'row', gap: 12, backgroundColor: c.tint, padding: 14, borderRadius: 12, marginBottom: 6 },
     introText: { flex: 1, fontSize: 14, lineHeight: 20, color: c.text },
     label: { fontSize: 14, fontWeight: '600', color: c.text, marginTop: 16, marginBottom: 6 },

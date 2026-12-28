@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import { StyleSheet } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { SITE_URL } from '@/lib/theme';
@@ -25,7 +25,8 @@ export function HtmlView({ html, onMessage }: Props) {
         if (req.url === `${SITE_URL}/` || req.url.startsWith('about:') || req.url.startsWith('data:')) return true;
         if (/^https?:/.test(req.url)) {
           WebBrowser.openBrowserAsync(req.url);
-          return false;
+        } else if (/^(mailto|tel|sms):/.test(req.url)) {
+          Linking.openURL(req.url).catch(() => {});
         }
         return false;
       }}

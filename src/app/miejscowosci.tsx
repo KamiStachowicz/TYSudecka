@@ -2,6 +2,7 @@ import { FlatList, StyleSheet, Text } from 'react-native';
 
 import { SettingRow } from '@/components/SettingRow';
 import { CATEGORY_GROUPS } from '@/lib/categories';
+import { COLUMN } from '@/lib/layout';
 import { useSettings, useStyles } from '@/lib/settings';
 import type { Palette } from '@/lib/theme';
 
@@ -42,6 +43,6 @@ export default function TownsScreen() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     list: { flex: 1, backgroundColor: c.background },
-    content: { padding: 16, paddingBottom: 32 },
+    content: { ...COLUMN, padding: 16, paddingBottom: 32 },
     intro: { fontSize: 14, lineHeight: 20, color: c.muted, marginBottom: 14, marginHorizontal: 4 },
   });

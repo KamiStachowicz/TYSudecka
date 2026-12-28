@@ -33,7 +33,8 @@ export const palettes: Record<'light' | 'dark', Palette> = {
     pressed: '#eef3f0',
     tint: '#e3f1e8',
     live: '#d7262b',
-    header: '#007434',
+    // Ciemniejszy niż primary, bo prawa góra w logo ma kolor primary i na takim tle znikała.
+    header: '#083f20',
     tabBar: '#ffffff',
   },
   dark: {
@@ -50,7 +51,7 @@ export const palettes: Record<'light' | 'dark', Palette> = {
     pressed: '#202a24',
     tint: '#1d3326',
     live: '#ef4b4f',
-    header: '#0b4d28',
+    header: '#083f20',
     tabBar: '#121815',
   },
 };

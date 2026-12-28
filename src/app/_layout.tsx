@@ -25,6 +25,7 @@ function AppStack() {
         screenOptions={{
           headerStyle: { backgroundColor: c.header },
           headerTintColor: '#fff',
+          headerShadowVisible: false,
           headerTitleStyle: { fontWeight: '700' },
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: c.background },

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SectionTitle, SettingRow } from '@/components/SettingRow';
+import { COLUMN } from '@/lib/layout';
 import { enableNewsNotifications, notificationsSupported } from '@/lib/notifications';
 import {
   type ListVideoMode,
@@ -149,7 +150,7 @@ export default function SettingsScreen() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
-    content: { padding: 16, paddingBottom: 40 },
+    content: { ...COLUMN, padding: 16, paddingBottom: 40 },
     sizes: { flexDirection: 'row', gap: 8 },
     size: {
       flex: 1,

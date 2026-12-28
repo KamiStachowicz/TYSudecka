@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { HtmlView } from '@/components/HtmlView';
-import { LIVE_OFF, LIVE_ON, youtubeLiveHtml } from '@/lib/html';
+import { PlayerLayout } from '@/components/PlayerLayout';
+import { LIVE_ERROR, LIVE_OFF, LIVE_ON, youtubeLiveHtml } from '@/lib/html';
 import { type Palette, LIVE_EMBED_URL, SITE_URL, YOUTUBE_CHANNEL_URL } from '@/lib/theme';
 import { useStyles, useTheme } from '@/lib/settings';
 
@@ -24,93 +25,90 @@ export default function LiveScreen() {
   const [status, setStatus] = useState<LiveStatus>('checking');
   // Zmiana klucza ładuje odtwarzacz od nowa, czyli sprawdza transmisję jeszcze raz.
   const [attempt, setAttempt] = useState(0);
-  const statusRef = useRef(status);
-  useEffect(() => {
-    statusRef.current = status;
-  }, [status]);
+  // Poza zakładką odtwarzacza nie ma, żeby dźwięk nie grał w tle razem z innym filmem.
+  // Po powrocie ładuje się od nowa, więc przy okazji sprawdza, czy transmisja trwa.
+  const focused = useIsFocused();
+  const [wasFocused, setWasFocused] = useState(focused);
+  if (focused !== wasFocused) {
+    setWasFocused(focused);
+    if (focused) setStatus('checking');
+  }
 
   useEffect(() => {
-    if (status !== 'checking') return;
+    if (status !== 'checking' || !focused) return;
     const timer = setTimeout(() => setStatus('unknown'), CHECK_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [status, attempt]);
+  }, [status, attempt, focused]);
 
   const check = useCallback(() => {
     setStatus('checking');
     setAttempt((n) => n + 1);
   }, []);
 
-  // Po powrocie na zakładkę sprawdzamy ponownie, ale tylko gdy transmisji nie było, żeby nie przerwać oglądania.
-  useFocusEffect(
-    useCallback(() => {
-      if (statusRef.current === 'off') check();
-    }, [check]),
-  );
-
   const onMessage = useCallback((data: string) => {
     if (data === LIVE_ON) setStatus('on');
     else if (data === LIVE_OFF) setStatus('off');
+    else if (data === LIVE_ERROR) setStatus('unknown');
   }, []);
 
   const off = status === 'off';
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <View style={styles.player}>
-        {!off && <HtmlView key={attempt} html={html} onMessage={onMessage} />}
-        {status === 'checking' && (
-          <View style={styles.cover}>
-            <ActivityIndicator size="large" color="#fff" />
-          </View>
-        )}
-        {off && (
-          <View style={styles.cover}>
-            <Ionicons name="videocam-off-outline" size={36} color="#fff" />
-            <Text style={styles.coverText}>Aktualnie nie nadajemy na żywo</Text>
-          </View>
-        )}
-      </View>
-      <View style={styles.info}>
-        {status === 'on' && (
-          <View style={styles.badge}>
-            <View style={styles.dot} />
-            <Text style={styles.badgeText}>NA ŻYWO</Text>
-          </View>
-        )}
-        <Text style={styles.title}>Telewizja Sudecka</Text>
-        <Text style={styles.text}>
-          {off
-            ? 'Gdy ruszy transmisja, zobaczysz ją w tym miejscu. Do tego czasu zajrzyj do najnowszych filmów.'
-            : 'Transmisja na żywo z kanału Telewizji Sudeckiej.'}
-        </Text>
-        {off && (
-          <>
-            <Pressable style={[styles.button, styles.videos]} onPress={() => router.navigate('/wideo')}>
-              <Ionicons name="play-circle-outline" size={20} color="#fff" />
-              <Text style={styles.buttonText}>Zobacz najnowsze filmy</Text>
-            </Pressable>
-            <Pressable style={[styles.button, styles.outline]} onPress={check}>
-              <Ionicons name="refresh" size={20} color={c.text} />
-              <Text style={[styles.buttonText, { color: c.text }]}>Sprawdź ponownie</Text>
-            </Pressable>
-          </>
-        )}
-        {!off && (
-          <Pressable style={styles.button} onPress={() => WebBrowser.openBrowserAsync(YOUTUBE_CHANNEL_URL)}>
-            <Ionicons name="logo-youtube" size={20} color="#fff" />
-            <Text style={styles.buttonText}>Otwórz kanał w YouTube</Text>
+    <PlayerLayout
+      ratio={16 / 9}
+      player={
+        <View style={styles.player}>
+          {!off && focused && <HtmlView key={attempt} html={html} onMessage={onMessage} />}
+          {status === 'checking' && (
+            <View style={styles.cover}>
+              <ActivityIndicator size="large" color="#fff" />
+            </View>
+          )}
+          {off && (
+            <View style={styles.cover}>
+              <Ionicons name="videocam-off-outline" size={36} color="#fff" />
+              <Text style={styles.coverText}>Aktualnie nie nadajemy na żywo</Text>
+            </View>
+          )}
+        </View>
+      }>
+      {status === 'on' && (
+        <View style={styles.badge}>
+          <View style={styles.dot} />
+          <Text style={styles.badgeText}>NA ŻYWO</Text>
+        </View>
+      )}
+      <Text style={styles.title}>Telewizja Sudecka</Text>
+      <Text style={styles.text}>
+        {off
+          ? 'Gdy ruszy transmisja, zobaczysz ją w tym miejscu. Do tego czasu zajrzyj do najnowszych filmów.'
+          : 'Transmisja na żywo z kanału Telewizji Sudeckiej.'}
+      </Text>
+      {off && (
+        <>
+          <Pressable style={[styles.button, styles.videos]} onPress={() => router.navigate('/wideo')}>
+            <Ionicons name="play-circle-outline" size={20} color="#fff" />
+            <Text style={styles.buttonText}>Zobacz najnowsze filmy</Text>
           </Pressable>
-        )}
-      </View>
-    </ScrollView>
+          <Pressable style={[styles.button, styles.outline]} onPress={check}>
+            <Ionicons name="refresh" size={20} color={c.text} />
+            <Text style={[styles.buttonText, { color: c.text }]}>Sprawdź ponownie</Text>
+          </Pressable>
+        </>
+      )}
+      {!off && (
+        <Pressable style={styles.button} onPress={() => WebBrowser.openBrowserAsync(YOUTUBE_CHANNEL_URL)}>
+          <Ionicons name="logo-youtube" size={20} color="#fff" />
+          <Text style={styles.buttonText}>Otwórz kanał w YouTube</Text>
+        </Pressable>
+      )}
+    </PlayerLayout>
   );
 }
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background },
-    content: { paddingBottom: 24 },
-    player: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000' },
+    player: { flex: 1, backgroundColor: '#000' },
     cover: {
       position: 'absolute',
       top: 0,
@@ -124,7 +122,6 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: '#000',
     },
     coverText: { color: '#fff', fontSize: 17, fontWeight: '700', textAlign: 'center' },
-    info: { padding: 18, gap: 10 },
     badge: {
       flexDirection: 'row',
       alignItems: 'center',
