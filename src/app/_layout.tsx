@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { AppState, Platform, useWindowDimensions } from 'react-native';
 
 import { registerBackgroundRefresh, useOpenArticleFromNotification } from '@/lib/notifications';
 import { SavedProvider } from '@/lib/saved';
@@ -10,8 +11,28 @@ import { SettingsProvider, useTheme } from '@/lib/settings';
 // tak jak przy zwykłym otwarciu z listy. Dzięki temu ma strzałkę „wstecz”, która wraca do aplikacji.
 export const unstable_settings = { anchor: '(tabs)' };
 
+// Android potrafi po obrocie telefonu zmienić ikony na górnym pasku (godzina, bateria) na czarne, a na zielonym
+// nagłówku ich nie widać. Dlatego kolor jest ustawiany ponownie po każdym obrocie i po powrocie do aplikacji.
+function useLightStatusBar() {
+  const { width, height } = useWindowDimensions();
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const apply = () => StatusBar.setStyle('light');
+    apply();
+    const afterRotation = setTimeout(apply, 600);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') apply();
+    });
+    return () => {
+      clearTimeout(afterRotation);
+      subscription.remove();
+    };
+  }, [width, height]);
+}
+
 function AppStack() {
   const { c } = useTheme();
+  useLightStatusBar();
   useOpenArticleFromNotification();
 
   useEffect(() => {

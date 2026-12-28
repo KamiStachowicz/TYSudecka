@@ -13,20 +13,23 @@ const YOUTUBE_API = 'https://www.youtube.com/iframe_api';
 
 // Bez internetu ramka z YouTube pokazuje systemowy ekran błędu WebView (na Androidzie zepsuty obrazek), dlatego adres
 // filmu trafia do ramki dopiero wtedy, gdy YouTube odpowiada. Gdy nie odpowiada, w miejscu filmu jest komunikat.
-// Po 8 sekundach bez odpowiedzi i bez błędu (bardzo wolna sieć) i tak próbujemy załadować film.
+// Tuż po zerwaniu sieci zapytanie nie kończy się błędem, tylko wisi, więc komunikat pojawia się też po 8 sekundach.
+// Jeśli odpowiedź przyjdzie później (bardzo wolna sieć), film wczyta się sam.
 const LOAD_PLAYERS = `(function(){
-  var root=document.documentElement,busy=false;
+  var root=document.documentElement,run=0,started=false,timer;
   var frames=[].slice.call(document.querySelectorAll('iframe[data-src]'));
   if(!frames.length)return;
+  function ok(){
+    if(started)return;started=true;clearTimeout(timer);root.classList.remove('no-net');
+    frames.forEach(function(f){f.onload=function(){f.classList.add('loaded')};f.src=f.getAttribute('data-src')});
+    if(window.onPlayers)window.onPlayers()}
+  function fail(n){
+    if(started||n!==run)return;clearTimeout(timer);root.classList.add('no-net');
+    if(window.onPlayersFailed)window.onPlayersFailed()}
   function check(){
-    if(busy)return;busy=true;root.classList.remove('no-net');
-    var done=false,timer=setTimeout(ok,8000);
-    function end(){if(done)return false;done=true;busy=false;clearTimeout(timer);return true}
-    function ok(){if(!end())return;
-      frames.forEach(function(f){f.onload=function(){f.classList.add('loaded')};f.src=f.getAttribute('data-src')});
-      if(window.onPlayers)window.onPlayers()}
-    function fail(){if(!end())return;root.classList.add('no-net');if(window.onPlayersFailed)window.onPlayersFailed()}
-    fetch('${YOUTUBE_API}?'+Date.now(),{mode:'no-cors',cache:'no-store'}).then(ok,fail);
+    var n=++run;clearTimeout(timer);root.classList.remove('no-net');
+    timer=setTimeout(function(){fail(n)},8000);
+    fetch('${YOUTUBE_API}?'+Date.now(),{mode:'no-cors',cache:'no-store'}).then(ok,function(){fail(n)});
   }
   [].forEach.call(document.querySelectorAll('.note button'),function(b){b.addEventListener('click',check)});
   window.addEventListener('online',function(){if(root.classList.contains('no-net'))check()});

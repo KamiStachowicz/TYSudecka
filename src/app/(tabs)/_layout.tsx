@@ -63,6 +63,8 @@ export default function TabLayout() {
         headerRight: HeaderButtons,
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.muted,
+        // Przy dużej czcionce w telefonie „Wiadomości” nie mieszczą się w zakładce i zamiast napisu jest „Wiadomo...”.
+        tabBarAllowFontScaling: false,
         // Domyślna wysokość ucina ogonki liter w podpisach na telefonach bez paska gestów.
         tabBarStyle: {
           backgroundColor: c.tabBar,
