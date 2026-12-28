@@ -1,4 +1,4 @@
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
 import type { Article } from './feeds';
@@ -12,7 +12,7 @@ let widget: WidgetHandle | null | undefined;
 function loadWidget(): WidgetHandle | null {
   if (widget !== undefined) return widget;
   widget = null;
-  if (Platform.OS === 'web' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return null;
+  if (Platform.OS === 'web' || !requireOptionalNativeModule('ExpoWidgets')) return null;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     widget = require('../widgets/LatestNewsWidget').default as WidgetHandle;

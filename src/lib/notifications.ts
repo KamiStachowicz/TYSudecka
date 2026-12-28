@@ -1,5 +1,5 @@
+import { isRunningInExpoGo } from 'expo';
 import * as BackgroundTask from 'expo-background-task';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import * as TaskManager from 'expo-task-manager';
@@ -21,7 +21,8 @@ const NEWS_CHANNEL = 'default';
 // Starszych artykułów nie zgłaszamy, np. po dodaniu nowej miejscowości, której kanał sięga wiele dni wstecz.
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
-const inExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+// Constants.executionEnvironment nie rozpoznaje Expo Go niezawodnie (Android, SDK 58), ta funkcja tak.
+const inExpoGo = isRunningInExpoGo();
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({

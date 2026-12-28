@@ -45,12 +45,18 @@ function withProxy(url: string) {
 
 // Bez limitu przy słabym zasięgu ekran ładowania potrafi wisieć minutę, zanim pokaże błąd z przyciskiem „Spróbuj ponownie”.
 const FETCH_TIMEOUT_MS = 15000;
+// Bez nagłówka podobnego do przeglądarki tvsudecka.pl oddaje wyszukiwarkę z pustą listą wyników.
+// W wersji web taki sam nagłówek dodaje proxy (przeglądarka nie pozwala go zmienić).
+const USER_AGENT = 'Mozilla/5.0 TVSudeckaApp';
 
 async function fetchText(url: string, accept = 'text/html') {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(withProxy(url), { headers: { Accept: accept }, signal: controller.signal });
+    const res = await fetch(withProxy(url), {
+      headers: { Accept: accept, ...(Platform.OS === 'web' ? {} : { 'User-Agent': USER_AGENT }) },
+      signal: controller.signal,
+    });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.text();
   } finally {
